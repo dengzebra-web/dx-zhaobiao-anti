@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>招标解析与合规应答专家系统</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS Style Sheets -->
+    <link rel="stylesheet" href="/static/app.css">
+    <!-- Marked.js for markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar: Upload & History -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-gavel logo-icon"></i>
+                <h2>招投标解析系统</h2>
+            </div>
+            
+            <!-- AI Configuration Section -->
+            <div class="sidebar-card config-card">
+                <h3><i class="fa-solid fa-sliders"></i> 模型配置</h3>
+                <div class="form-group">
+                    <label for="ai-provider">AI 提供商</label>
+                    <select id="ai-provider">
+                        <option value="gemini" selected>Google Gemini</option>
+                        <option value="deepseek">DeepSeek</option>
+                        <option value="siliconflow">硅基流动</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ai-model">分析模型</label>
+                    <input type="text" id="ai-model" value="gemini-3.1-pro-preview" placeholder="默认模型">
+                </div>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="sidebar-card upload-card">
+                <h3><i class="fa-solid fa-file-arrow-up"></i> 上传招标文件</h3>
+                <div class="dropzone" id="dropzone">
+                    <i class="fa-solid fa-cloud-arrow-up cloud-icon"></i>
+                    <p>拖拽文件至此 或 <span>浏览文件</span></p>
+                    <small>支持 PDF, DOCX 格式</small>
+                    <input type="file" id="file-input" accept=".pdf,.docx" style="display: none;">
+                </div>
+                <div id="selected-file-info" class="file-info-box" style="display: none;">
+                    <i class="fa-regular fa-file-lines"></i>
+                    <span id="selected-file-name" class="file-name-text">文件名.pdf</span>
+                    <button id="btn-cancel-file" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <button class="btn btn-primary btn-block" id="btn-start-analyze" disabled>
+                    <i class="fa-solid fa-magnifying-glass-chart"></i> 开始专家解析
+                </button>
+            </div>
+
+            <!-- History List -->
+            <div class="sidebar-card history-card">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> 最近解析历史</h3>
+                <ul class="history-list" id="history-list">
+                    <li class="history-empty">暂无解析记录</li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Workspace: Report Display -->
+        <main class="app-main">
+            <!-- Loading Indicator Overlay -->
+            <div class="loading-overlay" id="loading-overlay" style="display: none;">
+                <div class="loading-spinner-box">
+                    <div class="spinner"></div>
+                    <h2 id="loading-status">正在解析文件，请稍候...</h2>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progress-bar" style="width: 0%;"></div>
+                    </div>
+                    <span class="progress-percent" id="progress-percent">0%</span>
+                    <p class="loading-tip">提示：大模型正在以 15 年专家的视角深入研读标书并生成 11 大分析模块，请耐心等待 1-2 分钟...</p>
+                </div>
+            </div>
+
+            <!-- Empty Welcome State -->
+            <div class="welcome-container" id="welcome-state">
+                <div class="welcome-box">
+                    <i class="fa-solid fa-shield-halved welcome-icon"></i>
+                    <h1>招标解析与合规应答专家系统</h1>
+                    <p class="subtitle">深度挖掘招标文件暗坑 • 逆向推导得分评分卡 • 自动生成WBS执行计划</p>
+                    
+                    <div class="feature-grid">
+                        <div class="feature-item">
+                            <i class="fa-solid fa-ban fatal-color"></i>
+                            <h4>废标红线硬拦截</h4>
+                            <p>签字盖章、分册密封、价格限制一票否决项100%提炼防范。</p>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fa-solid fa-chart-line score-color"></i>
+                            <h4>评分办法逆向推导</h4>
+                            <p>商务资质、技术实施、客观与主观评分卡全部数字化统计。</p>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fa-solid fa-user-shield info-color"></i>
+                            <h4>人员与业绩硬门槛</h4>
+                            <p>精细提取案例要求、项目经理与团队证书、社保月数要求。</p>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fa-solid fa-clipboard-list check-color"></i>
+                            <h4>编制清单与WBS计划</h4>
+                            <p>自动规划投标编制双向核对清单，并提供交互式敏捷协同看板。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="get-started-hint">
+                        <i class="fa-solid fa-arrow-left"></i> 请先在左侧面板上传招标文件（PDF / DOCX）并点击开始解析。
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Content Panels (Visible after parsing/loading) -->
+            <div class="report-container" id="report-container" style="display: none;">
+                <header class="report-header">
+                    <div class="header-left">
+                        <h1 id="report-doc-title">项目解析报告</h1>
+                        <div class="meta-row">
+                            <span id="meta-upload-time"><i class="fa-regular fa-clock"></i> 上传时间: --</span>
+                            <span id="meta-page-count"><i class="fa-regular fa-file"></i> 总页数: -- 页</span>
+                        </div>
+                    </div>
+                    <div class="header-right" style="display: flex; gap: 10px;">
+                        <button class="btn btn-secondary" id="btn-export-markdown">
+                            <i class="fa-solid fa-file-code"></i> 导出 Markdown 报告
+                        </button>
+                        <button class="btn btn-primary" id="btn-export-docx">
+                            <i class="fa-solid fa-file-word"></i> 导出 Word 报告
+                        </button>
+                    </div>
+                </header>
+
+                <!-- 11 Tabs Navigation -->
+                <nav class="report-tabs">
+                    <button class="tab-btn active" data-tab="tab-all">完整报告</button>
+                    <button class="tab-btn" data-tab="tab-1">总体画像</button>
+                    <button class="tab-btn fatal-tab" data-tab="tab-2">废标拦截</button>
+                    <button class="tab-btn" data-tab="tab-3">评分细则</button>
+                    <button class="tab-btn" data-tab="tab-4">资格准入</button>
+                    <button class="tab-btn" data-tab="tab-5">技术需求</button>
+                    <button class="tab-btn" data-tab="tab-6">商务条款</button>
+                    <button class="tab-btn" data-tab="tab-7">案例匹配</button>
+                    <button class="tab-btn" data-tab="tab-8">人员资质</button>
+                    <button class="tab-btn interactive-tab" data-tab="tab-9">编制核对 (交互)</button>
+                    <button class="tab-btn" data-tab="tab-10">应答策略</button>
+                    <button class="tab-btn interactive-tab" data-tab="tab-11">WBS 协同 (交互)</button>
+                </nav>
+
+                <!-- Tabs Contents -->
+                <div class="tab-content-container">
+                    <!-- Tab: All Report (Formatted markdown rendering) -->
+                    <div class="tab-pane active" id="tab-all">
+                        <div class="markdown-body" id="markdown-full-content">
+                            <!-- Raw Markdown formatted HTML will go here -->
+                        </div>
+                    </div>
+
+                    <!-- Tabs 1 to 8, 10 are simple subsets parsed out -->
+                    <div class="tab-pane" id="tab-1"><div class="markdown-body" id="content-tab-1"></div></div>
+                    <div class="tab-pane" id="tab-2"><div class="markdown-body" id="content-tab-2"></div></div>
+                    <div class="tab-pane" id="tab-3"><div class="markdown-body" id="content-tab-3"></div></div>
+                    <div class="tab-pane" id="tab-4"><div class="markdown-body" id="content-tab-4"></div></div>
+                    <div class="tab-pane" id="tab-5"><div class="markdown-body" id="content-tab-5"></div></div>
+                    <div class="tab-pane" id="tab-6"><div class="markdown-body" id="content-tab-6"></div></div>
+                    <div class="tab-pane" id="tab-7"><div class="markdown-body" id="content-tab-7"></div></div>
+                    <div class="tab-pane" id="tab-8"><div class="markdown-body" id="content-tab-8"></div></div>
+                    <div class="tab-pane" id="tab-10"><div class="markdown-body" id="content-tab-10"></div></div>
+
+                    <!-- Tab 9: Interactive Checklist -->
+                    <div class="tab-pane" id="tab-9">
+                        <div class="interactive-workspace">
+                            <div class="workspace-header">
+                                <h3><i class="fa-solid fa-list-check"></i> 投标文件物理编制清单核对台账</h3>
+                                <p>提示：勾选/取消勾选会自动保存修改，同步更新至导出报告中。您也可以在下方新增工作项。</p>
+                            </div>
+                            <div class="checklist-grid">
+                                <div class="checklist-column">
+                                    <h4>商务及资质文件</h4>
+                                    <div class="check-list-group" id="chk-group-business">
+                                        <!-- Dynamic checklist items -->
+                                    </div>
+                                </div>
+                                <div class="checklist-column">
+                                    <h4>技术及服务文件</h4>
+                                    <div class="check-list-group" id="chk-group-technical">
+                                        <!-- Dynamic checklist items -->
+                                    </div>
+                                </div>
+                                <div class="checklist-column">
+                                    <h4>报价文件</h4>
+                                    <div class="check-list-group" id="chk-group-pricing">
+                                        <!-- Dynamic checklist items -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-add-form">
+                                <h4><i class="fa-solid fa-plus"></i> 追加文件编制项</h4>
+                                <div class="add-row">
+                                    <select id="add-chk-type">
+                                        <option value="business">商务及资质文件</option>
+                                        <option value="technical">技术及服务文件</option>
+                                        <option value="pricing">报价文件</option>
+                                    </select>
+                                    <input type="text" id="add-chk-text" placeholder="输入需要核对的文件名称或编制要求...">
+                                    <button class="btn btn-secondary" id="btn-add-checklist-item">追加</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 11: Interactive WBS -->
+                    <div class="tab-pane" id="tab-11">
+                        <div class="interactive-workspace">
+                            <div class="workspace-header">
+                                <h3><i class="fa-solid fa-calendar-days"></i> 投标项目协同与敏捷执行计划表 (WBS)</h3>
+                                <p>提示：本计划表已自动从标书解析生成，您可以点击行内的字段进行快速编辑（责任人、截止时间），或切换工作项的状态。修改会自动保存。</p>
+                            </div>
+                            <div class="wbs-table-container">
+                                <table class="wbs-table" id="wbs-table">
+                                    <thead>
+                                        <tr>
+                                            <th>阶段</th>
+                                            <th style="width: 30%;">核心工作项</th>
+                                            <th>对应章节/页码</th>
+                                            <th>建议责任人</th>
+                                            <th>截止时间建议</th>
+                                            <th>交付物标准</th>
+                                            <th>当前状态</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="wbs-table-body">
+                                        <!-- Dynamic WBS Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="wbs-add-form">
+                                <h4><i class="fa-solid fa-plus"></i> 追加 WBS 工作任务</h4>
+                                <div class="add-wbs-row">
+                                    <select id="add-wbs-stage">
+                                        <option value="启动">启动</option>
+                                        <option value="商务">商务</option>
+                                        <option value="技术">技术</option>
+                                        <option value="封标">封标</option>
+                                    </select>
+                                    <input type="text" id="add-wbs-task" placeholder="核心工作项内容...">
+                                    <input type="text" id="add-wbs-ref" placeholder="标书章节/页码...">
+                                    <input type="text" id="add-wbs-owner" placeholder="责任人...">
+                                    <input type="text" id="add-wbs-deadline" placeholder="截止时间...">
+                                    <input type="text" id="add-wbs-deliverable" placeholder="交付物标准...">
+                                    <button class="btn btn-secondary" id="btn-add-wbs-item">添加任务</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Q&A Chat Sidebar -->
+        <aside class="app-chat-sidebar" id="chat-sidebar" style="display: none;">
+            <div class="chat-header">
+                <h3><i class="fa-solid fa-user-tie"></i> 标书专家智能问答</h3>
+                <span class="chat-status-dot">已对接当前文档</span>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages">
+                <div class="chat-message system">
+                    <div class="message-bubble">
+                        您好！我是您的 15 年招投标专家助手。我已经完整研读了本篇招标文件，您可以直接问我关于该标书的任何细节问题。
+                        <br><br>
+                        <strong>💡 您可以这样问：</strong>
+                        <ul>
+                            <li>本项目的付款方式有什么潜在的垫资风险吗？</li>
+                            <li>对项目经理的资质证书、社保有何具体规定？</li>
+                            <li>关于数据安全治理，有要求现场演示或防排他参数吗？</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <form id="chat-form">
+                    <input type="text" id="chat-input" placeholder="输入关于这本标书的提问..." autocomplete="off">
+                    <button type="submit" id="btn-chat-send" class="btn-chat-submit">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </aside>
+    </div>
+    
+    <!-- JS logic scripts -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
